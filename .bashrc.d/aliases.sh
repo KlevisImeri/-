@@ -9,3 +9,4 @@ alias audiosource='~/audiosource.sh'
 alias git-pull-force='git fetch origin && git reset --hard origin/$(git rev-parse --abbrev-ref HEAD)'
 alias nap="systemctl suspend"
 alias shut="shutdown now"
+alias sync-ntp='sudo systemctl restart chronyd.service && chronyc waitsync 30 0 0 1 && chronyc tracking'
