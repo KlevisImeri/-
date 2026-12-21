@@ -68,39 +68,35 @@ while [[ -z "$GH_PAT" ]]; do
   echo
 done
 
-if [ -d "$HOME/.ssh" ]; then
-  echo "Removing $HOME/.ssh..."
-  rm -rf "$HOME/.ssh"
-fi
-echo "Cloning $HOME/.ssh..."
-git clone "https://${GH_PAT}@github.com/KlevisImeri/ssh.git" "$HOME/.ssh"
-git -C "$HOME/.ssh" remote set-url origin git@github.com:KlevisImeri/ssh.git
+rm -rf "$HOME/.ssh"
+echo "Initializing .ssh submodule..."
+# Temporarily rewrite git@github.com: -> https://<PAT>@github.com/ for this command only,
+# so the PAT is never written to .git/config or .gitmodules.
+git -C "$HOME" -c "url.https://${GH_PAT}@github.com/.insteadOf=git@github.com:" \
+  submodule update --init .ssh
+chmod 700 "$HOME/.ssh"
 
 "$HOME/.ssh/setup.sh"
 
 eval "$(ssh-agent)" && ssh-add "$HOME/.ssh/id_ed25519" 2>/dev/null
 unset GH_PAT
 
-repos=(
-  "git@github.com:KlevisImeri/alacritty.git $HOME/.config/alacritty"
-  "git@github.com:KlevisImeri/i3.git $HOME/.config/i3"
-  "git@github.com:KlevisImeri/nvim.git $HOME/.config/nvim"
-  "git@github.com:KlevisImeri/i3status.git $HOME/.config/i3status"
-  "git@github.com:KlevisImeri/opencode.git $HOME/.config/opencode"
-  "git@github.com:KlevisImeri/pi.git $HOME/.config/pi"
-)
+git -C "$HOME" remote set-url origin git@github.com:KlevisImeri/-.git
 
-for entry in "${repos[@]}"; do
-url=($entry)
-path=${url[1]}
-if [ -d "$path" ]; then
- echo "Removing $path..."
- rm -rf $path
-fi
-echo "Cloning $path..."
-git clone "${url[0]}" "$path"
-  $path/setup.sh
+for path in $(git -C "$HOME" submodule status | awk '{print $2}'); do
+  [ "$path" = ".ssh" ] && continue
+  rm -rf "$HOME/$path"
 done
+
+echo "Initializing remaining submodules..."
+git -C "$HOME" submodule update --init
+
+git -C "$HOME" submodule foreach '
+  git checkout main
+  if [ "$path" != ".ssh" ] && [ -x ./setup.sh ]; then
+    ./setup.sh
+  fi
+'
 
 source ~/.bashrc
 

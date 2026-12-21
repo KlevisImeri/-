@@ -9,7 +9,18 @@
 # --- Git internals ---
 !.gitignore
 !.gitattributes
+!.gitmodules
 !.bashrc.d
 !.bashrc.d/*
 !audiosource.sh
 !setup.sh
+# --- Submodules ---
+!.ssh
+!.agents
+!.config/
+.config/*
+!.config/alacritty
+!.config/i3
+!.config/i3status
+!.config/nvim
+!.config/opencode
