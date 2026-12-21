@@ -28,7 +28,8 @@ sudo dnf install -y \
     udiskie \
     fd-find \
     ripgrep \
-    jq
+    jq \
+    https://github.com/KlevisImeri/git-sync-submodule-refs/releases/latest/download/git-sync-submodule-refs.x86_64.rpm
 
 echo "Starting Docker installation."
 sudo dnf remove -y docker \
