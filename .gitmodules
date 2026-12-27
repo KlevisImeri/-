@@ -26,3 +26,7 @@
 	path = .config/opencode
 	url = git@github.com:KlevisImeri/opencode.git
 	branch = main
+[submodule ".password-store"]
+	path = .password-store
+	url = git@github.com:KlevisImeri/password-store.git
+	branch = main

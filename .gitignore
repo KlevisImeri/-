@@ -24,3 +24,4 @@
 !.config/i3status
 !.config/nvim
 !.config/opencode
+!.password-store
